@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Vacation Surprise!</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;display:flex;justify-content:center;align-items:center;overflow:hidden;
+  font-family:'Comic Sans MS','Chalkboard SE',cursive;background:radial-gradient(circle at top,#1d6b4f,#06140f)}
+.card{width:92%;max-width:560px;padding:35px 22px;text-align:center;background:#fffdf5;border-radius:30px;
+  border:8px solid transparent;background:linear-gradient(#fffdf5,#fffdf5) padding-box,
+  repeating-linear-gradient(45deg,#d62839 0 15px,#fff 15px 30px) border-box;box-shadow:0 0 45px #ffd70088}
+.big{font-size:80px;display:inline-block;animation:wiggle .8s infinite alternate}
+@keyframes wiggle{from{transform:rotate(-12deg)}to{transform:rotate(12deg) scale(1.1)}}
+h1,h2{color:#b51f32;margin:12px 0;font-size:30px}
+p{color:#164b35;font-size:20px;line-height:1.6;margin:10px 0}
+#msg{color:#b51f32;font-weight:bold;min-height:64px}
+.buttons{display:flex;justify-content:center;align-items:center;gap:25px;min-height:90px}
+button{padding:15px 32px;font:bold 20px 'Comic Sans MS','Chalkboard SE',cursive;color:#fff;border:0;border-radius:40px;
+  cursor:pointer;white-space:nowrap;touch-action:manipulation}
+#yes{background:linear-gradient(135deg,#25b866,#0b6235);box-shadow:0 6px 0 #06391f}
+#yes.run{position:fixed;z-index:20;transition:left .90s,top .90s,transform .90s}
+#no{background:linear-gradient(135deg,#ef4b5c,#96182a);box-shadow:0 6px 0 #5c0e19;transition:.3s}
+.dates{margin:15px 0;padding:18px;background:#e8f4e9;border:3px dashed #168348;border-radius:18px;
+  font-size:24px;font-weight:bold;color:#145b35}
+#party{display:none}
+.fall{position:fixed;top:-40px;pointer-events:none;z-index:10;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="quiz">
+    <div class="big">🎅</div>
+        <h1>Are you looking for the Christmas Vacation? 🎅</h1>
+    <p id="msg">Catch the YES button... if you can! 😜</p>
+    <div class="buttons">
+      <button id="yes">YES 🎁</button>
+      <button id="no">NO 🙈</button>
+    </div>
+  </div>
+  <div id="party">
+    <div class="big">🥳</div>
+    <h2>YAY! CHRISTMAS VACATION!</h2>
+    <p>You caught it! Santa is impressed. 🎅💨</p>
+    <div class="dates">25th December 2026<br>TO<br>1st January 2027</div>
+    <p>Homework says: "Don't forget me!" 📚😂<br>Enjoy your holidays and make beautiful memories! ❤️</p>
+  </div>
+</div>
+
+<script>
+const yes = document.getElementById("yes");
+const no = document.getElementById("no");
+const msg = document.getElementById("msg");
+const taunts = ["Too slow! 🐢", "Missed me! 😝", "I ate too much cake, still faster than you! 🎂",
+  "Santa taught me this move! 🛷", "Arre, almost! 🤭", "Catch me na! 🏃💨", "Use both eyes! 👀"];
+const noLines = ["NO? Santa is writing your name down! 📝", "Really? Extra homework for you! 📚",
+  "Your teacher is very happy to hear this 😏", "Even the reindeer are laughing! 🦌😂"];
+let noCount = 0, done = false, runner, taunter, tired;
+
+function move() {
+  const maxX = window.innerWidth - yes.offsetWidth - 20;
+  const maxY = window.innerHeight - yes.offsetHeight - 20;
+  yes.style.left = 10 + Math.random() * maxX + "px";
+  yes.style.top = 10 + Math.random() * maxY + "px";
+  yes.style.transform = "rotate(" + (Math.random() * 40 - 20) + "deg)";
+}
+
+function startRunning() {
+  if (done) return;
+  const box = yes.getBoundingClientRect();
+  yes.style.left = box.left + "px";
+  yes.style.top = box.top + "px";
+  yes.classList.add("run");
+  document.body.appendChild(yes);
+  runner = setInterval(move, 350);
+  taunter = setInterval(() => msg.textContent = taunts[Math.floor(Math.random() * taunts.length)], 1400);
+  tired = setTimeout(stopRunning, 12000);
+}
+
+function stopRunning() {
+  clearInterval(runner);
+  clearInterval(taunter);
+  yes.style.left = (window.innerWidth - yes.offsetWidth) / 2 + "px";
+  yes.style.top = window.innerHeight - yes.offsetHeight - 30 + "px";
+  yes.style.transform = "scale(1.15)";
+  msg.textContent = "Huff... puff... I'm tired 😮‍💨 OK, click me!";
+}
+
+function win() {
+  if (done) return;
+  done = true;
+  clearInterval(runner);
+  clearInterval(taunter);
+  clearTimeout(tired);
+  yes.remove();
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("party").style.display = "block";
+  for (let i = 0; i < 80; i++) setTimeout(drop, i * 40);
+}
+
+function drop() {
+  const item = document.createElement("div");
+  const symbols = ["✨", "❄️", "⭐", "🎄", "🎁", "🍬"];
+  item.className = "fall";
+  item.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+  item.style.left = Math.random() * 100 + "vw";
+  item.style.fontSize = 14 + Math.random() * 22 + "px";
+  item.style.animationDuration = 3 + Math.random() * 4 + "s";
+  document.body.appendChild(item);
+  setTimeout(() => item.remove(), 7500);
+}
+
+yes.addEventListener("pointerdown", win);
+yes.addEventListener("click", win);
+no.addEventListener("click", () => {
+  if (noCount < noLines.length) {
+    msg.textContent = noLines[noCount];
+    no.style.transform = "scale(" + (1 - 0.1 * ++noCount) + ")";
+  } else {
+    no.textContent = "OK YES 😅";
+    no.style.transform = "scale(1)";
+    no.onclick = win;
+  }
+});
+
+setInterval(drop, 300);
+setTimeout(startRunning, 1500);
+</script>
+</body>
+</html>
